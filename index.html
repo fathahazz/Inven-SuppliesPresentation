@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naskah Presentasi — Sistem Inventaris &amp; Supplier (Web 2)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --screen-bg: #fef9c3;
+      --screen-border: #eab308;
+      --screen-text: #713f12;
+      --demo-bg: #ecfdf5;
+      --demo-border: #10b981;
+      --demo-text: #065f46;
+      --fath-bg: #dbeafe;
+      --fath-text: #1d4ed8;
+      --angg-bg: #cffafe;
+      --angg-text: #0e7490;
+      --both-bg: #ede9fe;
+      --both-text: #6d28d9;
+      --code-bg: #e2e8f0;
+      --font-size: 17px;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --screen-bg: #422006;
+      --screen-border: #ca8a04;
+      --screen-text: #fef08a;
+      --demo-bg: #064e3b;
+      --demo-border: #34d399;
+      --demo-text: #a7f3d0;
+      --fath-bg: #1e3a8a;
+      --fath-text: #93c5fd;
+      --angg-bg: #164e63;
+      --angg-text: #67e8f9;
+      --both-bg: #4c1d95;
+      --both-text: #ddd6fe;
+      --code-bg: #334155;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--font-size);
+      line-height: 1.65;
+      padding-bottom: 72px;
+    }
+
+    /* Sticky Top Toolbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title-mini {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .nav-pills::-webkit-scrollbar { display: none; }
+
+    .pill {
+      text-decoration: none;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .pill:hover, .pill:focus {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      scroll-margin-top: 112px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: opacity 0.2s ease;
+    }
+
+    .card.dimmed {
+      opacity: 0.28;
+    }
+
+    .scene-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scene-title {
+      margin: 0;
+      font-size: 1.12em;
+      font-weight: 700;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-time {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-fath {
+      background: var(--fath-bg);
+      color: var(--fath-text);
+    }
+
+    .badge-angg {
+      background: var(--angg-bg);
+      color: var(--angg-text);
+    }
+
+    .badge-both {
+      background: var(--both-bg);
+      color: var(--both-text);
+    }
+
+    .screen-box {
+      background: var(--screen-bg);
+      border-left: 4px solid var(--screen-border);
+      color: var(--screen-text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9em;
+      margin-bottom: 12px;
+    }
+
+    .screen-box strong, .demo-box strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .demo-box {
+      background: var(--demo-bg);
+      border-left: 4px solid var(--demo-border);
+      color: var(--demo-text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9em;
+      margin: 12px 0;
+    }
+
+    .speaker-block {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+
+    .speaker-label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .speech {
+      margin: 0 0 10px;
+    }
+
+    .speech:last-child { margin-bottom: 0; }
+
+    .highlight {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--code-bg);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+
+    ul, ol {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    li { margin-bottom: 5px; }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      margin-top: 5px;
+      transform: scale(1.15);
+      accent-color: var(--accent);
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    details p {
+      margin: 8px 0 0;
+      color: var(--text);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar span {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="dark">
+
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="title-mini">🎤 Naskah Presentasi — Inventaris &amp; Supplier</div>
+      <div class="controls">
+        <button class="btn" id="timerBtn" onclick="toggleTimer()">⏱️ 00:00</button>
+        <button class="btn" onclick="changeFont(-2)">A-</button>
+        <button class="btn" onclick="changeFont(2)">A+</button>
+        <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ Terang</button>
+      </div>
+    </div>
+    <div class="nav-pills">
+      <a class="pill" href="#prep">Persiapan</a>
+      <a class="pill" href="#s1">1. Intro</a>
+      <a class="pill" href="#s2">2. Tech Stack</a>
+      <a class="pill" href="#s3">3. MySQL</a>
+      <a class="pill" href="#s4">4. Kode ⭐</a>
+      <a class="pill" href="#s5">5. Login &amp; Dash</a>
+      <a class="pill" href="#s6">6. CRUD &amp; Upload</a>
+      <a class="pill" href="#s7">7. Stok &amp; Akun</a>
+      <a class="pill" href="#s8">8. Role User 403</a>
+      <a class="pill" href="#s9">9. Penutup</a>
+      <a class="pill" href="#qa">Q&amp;A Dosen</a>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div class="filter-bar">
+      <span>Fokus Pembicara:</span>
+      <button class="btn active" id="f-all" onclick="filterSpeaker('all')">Semua</button>
+      <button class="btn" id="f-fath" onclick="filterSpeaker('fath')">Fathahaz (2521014)</button>
+      <button class="btn" id="f-angg" onclick="filterSpeaker('angg')">Angga (2521003)</button>
+    </div>
+
+    <!-- PERSIAPAN -->
+    <section class="card" id="prep" data-speaker="both">
+      <div class="scene-header">
+        <h2 class="scene-title">⚡ Checklist Sebelum Maju Presentasi</h2>
+        <div class="badges">
+          <span class="badge badge-both">Wajib Cek 5 Menit Sebelum Maju</span>
+        </div>
+      </div>
+
+      <label class="check-item"><input type="checkbox" /> <span>Nyalakan <b>Apache</b> &amp; <b>MySQL</b> di XAMPP Control Panel (atau jalankan <code>php -S localhost:8000</code> di folder proyek).</span></label>
+      <label class="check-item"><input type="checkbox" /> <span>Buka <b>Tab 1</b>: Halaman Login web (<code>http://localhost/WebInvenDanSupplier/</code>) — pastikan sudah logout dulu.</span></label>
+      <label class="check-item"><input type="checkbox" /> <span>Buka <b>Tab 2</b>: <b>phpMyAdmin</b> langsung ke database <code>inventaris_supplier</code>.</span></label>
+      <label class="check-item"><input type="checkbox" /> <span>Buka <b>VS Code</b> dengan 3 file siap klik: <code>config/database.php</code>, <code>includes/auth.php</code>, dan <code>transactions/create.php</code>.</span></label>
+      <label class="check-item"><input type="checkbox" /> <span>Siapkan 1 file gambar JPG/PNG di Desktop untuk demo upload barang.</span></label>
+      <label class="check-item"><input type="checkbox" /> <span>Catat akun demo: Admin <code>admin</code> / <code>admin123</code> &bull; User <code>user</code> / <code>user123</code>.</span></label>
+    </section>
+
+    <!-- SCENE 1 -->
+    <section class="card" id="s1" data-speaker="both">
+      <div class="scene-header">
+        <h2 class="scene-title">Scene 1 — Pembukaan &amp; Perkenalan Kelompok</h2>
+        <div class="badges">
+          <span class="badge badge-both">Fathahaz &amp; Angga</span>
+          <span class="badge badge-time">~45 detik</span>
+        </div>
+      </div>
+
+      <div class="screen-box">
+        <strong>🖥️ TAMPILKAN DI LAYAR PROYEKTOR:</strong>
+        Halaman Login web <b>Sistem Inventaris &amp; Supplier</b> (atau slide cover).
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-fath">Fathahaz</span>
+        <p class="speech">"Assalamu'alaikum warahmatullahi wabarakatuh / Selamat pagi/siang Bapak/Ibu Dosen dan teman-teman semua."</p>
+        <p class="speech">"Hari ini kami akan mempresentasikan proyek UAS Pemrograman Web 2 kami, yaitu aplikasi web <span class="highlight">Sistem Inventaris dan Supplier</span>."</p>
+        <p class="speech">"Sebelumnya izinkan kami memperkenalkan diri. Saya <span class="highlight">Fathahaz Nur Ramdhani</span> dengan NIM <span class="highlight">2521014</span>."</p>
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-angg">Angga</span>
+        <p class="speech">"Dan saya <span class="highlight">Angga Wijaya Pratama</span> dengan NIM <span class="highlight">2521003</span>."</p>
+        <p class="speech">"Aplikasi ini dirancang untuk membantu pengelolaan data barang, kategori, supplier, serta pencatatan keluar-masuk stok secara rapi dan aman dengan pemisahan hak akses antara <span class="highlight">Admin</span> dan <span class="highlight">User</span>."</p>
+      </div>
+    </section>
+
+    <!-- SCENE 2 -->
+    <section class="card" id="s2" data-speaker="both">
+      <div class="scene-header">
+        <h2 class="scene-title">Scene 2 — Bahasa Pemrograman, Tech Stack &amp; Struktur Folder</h2>
+        <div class="badges">
+          <span class="badge badge-both">Fathahaz &amp; Angga</span>
+          <span class="badge badge-time">~1,5 menit</span>
+        </div>
+      </div>
+
+      <div class="screen-box">
+        <strong>🖥️ TAMPILKAN DI LAYAR:</strong>
+        Buka <b>VS Code</b>, tunjukkan panel Explorer kiri yang memperlihatkan struktur folder proyek <code>WebInvenDanSupplier</code>.
+      </div>
+
+      <div class="demo-box">
+        <strong>🎯 BAGIAN YANG DITUNJUK SAAT NGOMONG:</strong>
+        <ul>
+          <li>Arahkan kursor ke folder <code>config/</code>, <code>includes/</code>, lalu folder modul fitur (<code>auth/</code>, <code>products/</code>, <code>suppliers/</code>, <code>categories/</code>, <code>transactions/</code>, <code>users/</code>) dan <code>uploads/</code>.</li>
+        </ul>
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-fath">Fathahaz</span>
+        <p class="speech">"Pertama, kami jelaskan teknologi dan bahasa pemrograman yang kami gunakan. Di sisi backend, kami memakai <span class="highlight">PHP 8 Native</span> tanpa framework agar seluruh alur logika, session, validasi, dan query database transparan dan mudah dipelajari."</p>
+        <p class="speech">"Untuk database, kami memakai <span class="highlight">MySQL / MariaDB</span> dengan engine <span class="highlight">InnoDB</span> yang diakses melalui ekstensi <span class="highlight">PDO</span>."</p>
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-angg">Angga</span>
+        <p class="speech">"Sedangkan di sisi frontend, kami memakai <span class="highlight">HTML5, CSS3, Bootstrap 5</span>, dan <span class="highlight">JavaScript Vanilla</span> secukupnya agar ringan, responsif di desktop maupun HP, dan minimalis."</p>
+        <p class="speech">"Struktur foldernya kami pisah secara modular: <code>config</code> untuk koneksi database, <code>includes</code> untuk layout header-sidebar serta autentikasi, dan tiap fitur seperti <code>products</code>, <code>suppliers</code>, <code>categories</code>, <code>transactions</code>, dan <code>users</code> punya folder CRUD masing-masing."</p>
+      </div>
+    </section>
+
+    <!-- SCENE 3 -->
+    <section class="card" id="s3" data-speaker="angg">
+      <div class="scene-header">
+        <h2 class="scene-title">Scene 3 — Struktur Database MySQL (Live phpMyAdmin)</h2>
+        <div class="badges">
+          <span class="badge badge-angg">Angga</span>
+          <span class="badge badge-time">~1,5 menit</span>
+        </div>
+      </div>
+
+      <div class="screen-box">
+        <strong>🖥️ TAMPILKAN DI LAYAR:</strong>
+        Pindah ke <b>Tab 2 (phpMyAdmin)</b> pada database <code>inventaris_supplier</code>.
+      </div>
+
+      <div class="demo-box">
+        <strong>🎯 LANGKAH KLIK DI PHPMYADMIN:</strong>
+        <ol>
+          <li>Tunjukkan daftar <b>5 tabel InnoDB</b>: <code>categories</code>, <code>suppliers</code>, <code>products</code>, <code>stock_transactions</code>, <code>users</code>.</li>
+          <li>Klik tabel <code>products</code> &rarr; tab <b>Struktur</b> &rarr; klik <b>Tampilan Hubungan (Relation View)</b> untuk menunjukkan FK <code>ON DELETE RESTRICT</code>.</li>
+          <li>Klik tabel <code>stock_transactions</code> &rarr; tunjukkan kolom <code>type</code> (<code>ENUM('in','out')</code>), <code>product_id</code>, dan <code>user_id</code>.</li>
+          <li>Klik tabel <code>users</code> &rarr; tab <b>Jelajahi (Browse)</b> &rarr; tunjukkan kolom <code>password</code> yang sudah ter-hash <code>$2y$...</code> (bcrypt).</li>
+        </ol>
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-angg">Angga</span>
+        <p class="speech">"Sekarang kita masuk ke struktur database di <span class="highlight">phpMyAdmin</span>. Database <code>inventaris_supplier</code> terdiri dari <span class="highlight">lima tabel utama</span> yang semuanya memakai engine InnoDB agar mendukung relasi Foreign Key dan transaksi."</p>
+        <p class="speech">"Di tabel <code>products</code>, kolom <code>sku</code> kami beri constraint <span class="highlight">UNIQUE</span> agar kode barang tidak ganda. Kolom <code>category_id</code> dan <code>supplier_id</code> menjadi Foreign Key dengan aturan <span class="highlight">ON DELETE RESTRICT</span>—artinya kategori atau supplier yang masih dipakai barang tidak bisa terhapus paksa."</p>
+        <p class="speech">"Lalu tabel <code>stock_transactions</code> mencatat setiap stok masuk (<code>in</code>) dan stok keluar (<code>out</code>) lengkap dengan siapa user yang mencatatnya. Dan di tabel <code>users</code>, bisa dilihat password tersimpan dalam bentuk <span class="highlight">hash bcrypt</span>, bukan teks biasa."</p>
+      </div>
+    </section>
+
+    <!-- SCENE 4 -->
+    <section class="card" id="s4" data-speaker="fath">
+      <div class="scene-header">
+        <h2 class="scene-title">Scene 4 — Bedah Kode Keamanan &amp; Anti Stok Minus ⭐</h2>
+        <div class="badges">
+          <span class="badge badge-fath">Fathahaz</span>
+          <span class="badge badge-time">~1,5 menit</span>
+        </div>
+      </div>
+
+      <div class="screen-box">
+        <strong>🖥️ TAMPILKAN DI LAYAR:</strong>
+        Pindah ke <b>VS Code</b>, buka berurutan:
+        <ul>
+          <li><code>config/database.php</code> (baris 31–38: opsi PDO &amp; <code>ATTR_EMULATE_PREPARES =&gt; false</code>)</li>
+          <li><code>includes/auth.php</code> (baris 44–54: <code>session_regenerate_id</code> + <code>csrf_token</code>, dan baris 93–117: <code>requireAdmin()</code> &rarr; 403)</li>
+          <li><code>transactions/create.php</code> (baris 43–82: <code>beginTransaction()</code> + <code>SELECT ... FOR UPDATE</code>)</li>
+        </ul>
+      </div>
+
+      <div class="demo-box">
+        <strong>🎯 BAGIAN YANG DISOROT (NILAI PLUS DOSEN!):</strong>
+        Highlight baris <code>SELECT id, name, stock FROM products WHERE id = :id FOR UPDATE</code> saat menjelaskan anti stok minus!
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-fath">Fathahaz</span>
+        <p class="speech">"Sebelum masuk ke demo aplikasi, izin kami tunjukkan sebentar tiga poin keamanan utama di kode kami."</p>
+        <p class="speech">"Pertama di <code>config/database.php</code>, semua query memakai <span class="highlight">PDO Prepared Statement</span> untuk mencegah SQL Injection, dan output HTML di-escape pakai <code>htmlspecialchars</code> untuk mencegah XSS."</p>
+        <p class="speech">"Kedua di <code>includes/auth.php</code>, saat login session ID diregenerasi dengan <code>session_regenerate_id(true)</code>, semua form dilindungi <span class="highlight">Token CSRF</span>, dan fungsi <code>requireAdmin()</code> mengecek role langsung di server—jika bukan admin, server menolak dengan <span class="highlight">HTTP 403 Forbidden</span>."</p>
+        <p class="speech">"Ketiga yang paling krusial ada di <code>transactions/create.php</code>: pencatatan transaksi dan update stok kami bungkus dalam <span class="highlight">Database Transaction</span> ditambah <span class="highlight">SELECT ... FOR UPDATE</span> untuk mengunci baris barang. Jadi meskipun ada dua transaksi bersamaan, stok dijamin tidak bisa minus atau mengalami race condition."</p>
+      </div>
+    </section>
+
+    <!-- SCENE 5 -->
+    <section class="card" id="s5" data-speaker="fath">
+      <div class="scene-header">
+        <h2 class="scene-title">Scene 5 — Demo Live: Login &amp; Dashboard Admin</h2>
+        <div class="badges">
+          <span class="badge badge-fath">Fathahaz</span>
+          <span class="badge badge-time">~1 menit</span>
+        </div>
+      </div>
+
+      <div class="screen-box">
+        <strong>🖥️ TAMPILKAN DI LAYAR:</strong>
+        Pindah ke <b>Tab 1 (Browser Aplikasi Web)</b> di halaman Login.
+      </div>
+
+      <div class="demo-box">
+        <strong>🎯 AKSI DEMO:</strong>
+        <ol>
+          <li>Coba login pakai password salah (misal <code>admin</code> / <code>salah123</code>) &rarr; tunjukkan pesan error.</li>
+          <li>Login ulang dengan akun benar: <code>admin</code> / <code>admin123</code> &rarr; masuk ke <b>Dashboard</b>.</li>
+          <li>Tunjuk 4 kartu ringkasan di atas, lalu scroll ke tabel <b>Barang Stok Menipis</b> dan <b>5 Transaksi Terakhir</b>.</li>
+        </ol>
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-fath">Fathahaz</span>
+        <p class="speech">"Sekarang kita masuk ke demo langsung aplikasinya. Pertama di halaman login, jika kita masukkan password yang salah, sistem menolak dengan pesan error yang aman tanpa membocorkan detail akun."</p>
+        <p class="speech">"Sekarang kita login sebagai <span class="highlight">Admin</span>. Di halaman Dashboard, langsung terlihat empat ringkasan utama: total barang, total supplier, total kategori, dan jumlah barang yang stoknya menipis."</p>
+        <p class="speech">"Di bawahnya ada peringatan <span class="highlight">Barang Stok Menipis</span>—yaitu barang dengan kondisi <code>stock &lt;= min_stock</code>—dan tabel <span class="highlight">5 Transaksi Terakhir</span> supaya admin bisa memantau kondisi gudang dalam satu layar."</p>
+      </div>
+    </section>
+
+    <!-- SCENE 6 -->
+    <section class="card" id="s6" data-speaker="angg">
+      <div class="scene-header">
+        <h2 class="scene-title">Scene 6 — Demo Live: Master Data (Kategori, Supplier, Barang + Upload)</h2>
+        <div class="badges">
+          <span class="badge badge-angg">Angga</span>
+          <span class="badge badge-time">~1,5 menit</span>
+        </div>
+      </div>
+
+      <div class="screen-box">
+        <strong>🖥️ TAMPILKAN DI LAYAR:</strong>
+        Menu <b>Kategori</b> &rarr; <b>Supplier</b> &rarr; <b>Barang</b> di sidebar kiri.
+      </div>
+
+      <div class="demo-box">
+        <strong>🎯 AKSI DEMO:</strong>
+        <ol>
+          <li>Buka <b>Kategori</b> &rarr; tambah kategori baru (misal <code>Aksesoris</code>) &rarr; tunjukkan notifikasi sukses. (Opsional: klik hapus pada kategori yang masih dipakai untuk tunjukkan proteksi <code>ON DELETE RESTRICT</code>).</li>
+          <li>Buka <b>Supplier</b> &rarr; ketik nama di kotak pencarian (misal <code>Nusantara</code>) &rarr; hasil terfilter.</li>
+          <li>Buka <b>Barang</b> &rarr; coba filter kategori &amp; pencarian SKU &rarr; klik <b>Tambah Barang</b> &rarr; isi SKU, Nama, Kategori, Supplier, Harga, Stok Min, lalu <b>upload 1 gambar</b> &rarr; klik Simpan &rarr; tunjukkan thumbnail muncul dan stok awal <code>0</code>!</li>
+        </ol>
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-angg">Angga</span>
+        <p class="speech">"Selanjutnya kita coba manajemen master data yang khusus bisa dikelola Admin. Di menu <span class="highlight">Kategori</span>, kita bisa tambah, edit, dan hapus kategori dengan validasi nama unik. Jika kategori masih dipakai barang, sistem mencegah penghapusan dan menampilkan pesan yang jelas, bukan error SQL."</p>
+        <p class="speech">"Di menu <span class="highlight">Supplier</span>, admin bisa mengelola data kontak pemasok lengkap dengan validasi format email, nomor telepon, dan fitur pencarian nama."</p>
+        <p class="speech">"Lalu di menu <span class="highlight">Barang</span>, tersedia pencarian nama/SKU, filter kategori, dan pagination. Saat kita tambah barang baru, kita juga bisa unggah gambar produk—sistem memvalidasi tipe MIME asli memakai <code>finfo</code> (maksimal 2 MB, JPG/PNG/WEBP) dan mengacak nama filenya. Perhatikan juga <span class="highlight">tidak ada input stok awal</span> di form ini; setiap barang baru selalu mulai dari <span class="highlight">stok 0</span> dan hanya boleh berubah lewat transaksi stok."</p>
+      </div>
+    </section>
+
+    <!-- SCENE 7 -->
+    <section class="card" id="s7" data-speaker="fath">
+      <div class="scene-header">
+        <h2 class="scene-title">Scene 7 — Demo Live: Transaksi Stok (Anti Minus) &amp; Kelola Akun</h2>
+        <div class="badges">
+          <span class="badge badge-fath">Fathahaz</span>
+          <span class="badge badge-time">~1,5 menit</span>
+        </div>
+      </div>
+
+      <div class="screen-box">
+        <strong>🖥️ TAMPILKAN DI LAYAR:</strong>
+        Menu <b>Transaksi Stok</b> &rarr; <b>Kelola Akun</b> &rarr; tombol <b>Keluar</b> di pojok kanan atas.
+      </div>
+
+      <div class="demo-box">
+        <strong>🎯 AKSI DEMO:</strong>
+        <ol>
+          <li>Buka <b>Transaksi Stok</b> &rarr; klik <b>Catat Transaksi</b> &rarr; pilih barang yang baru dibuat &rarr; pilih <b>Stok Masuk</b>, jumlah <code>25</code>, catatan <code>Pembelian awal</code> &rarr; Simpan &rarr; stok jadi <b>25</b>.</li>
+          <li>Klik <b>Catat Transaksi</b> lagi &rarr; pilih barang yang sama &rarr; pilih <b>Stok Keluar</b>, isi jumlah <code>99</code> &rarr; Simpan &rarr; tunjukkan <b>pesan error penolakan stok tidak mencukupi!</b></li>
+          <li>Tunjukkan di tabel riwayat transaksi tidak ada tombol Edit/Hapus (bersifat permanen untuk audit).</li>
+          <li>Buka menu <b>Kelola Akun</b> &rarr; tunjukkan daftar akun &amp; admin tidak bisa menghapus akunnya sendiri &rarr; klik <b>Keluar (Logout)</b>.</li>
+        </ol>
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-fath">Fathahaz</span>
+        <p class="speech">"Untuk mengisi stok barang yang baru ditambahkan tadi, kita masuk ke menu <span class="highlight">Transaksi Stok</span>. Pertama kita catat <span class="highlight">Stok Masuk</span> sebanyak 25 unit—stok otomatis bertambah jadi 25 dan tercatat di riwayat."</p>
+        <p class="speech">"Sekarang kita uji keamanan stoknya: coba kita catat <span class="highlight">Stok Keluar</span> sebanyak 99 unit padahal stok cuma 25. Sistem langsung menolak dengan pesan error sehingga <span class="highlight">stok dijamin tidak bisa minus</span>. Selain itu, riwayat transaksi bersifat permanen—tidak bisa diedit atau dihapus agar jejak audit gudang tetap akurat."</p>
+        <p class="speech">"Terakhir di sisi Admin, ada menu <span class="highlight">Kelola Akun</span> untuk menambah atau mengubah akun staff, di mana sistem juga mencegah admin menghapus akunnya sendiri. Sekarang kita logout untuk menguji Role User."</p>
+      </div>
+    </section>
+
+    <!-- SCENE 8 -->
+    <section class="card" id="s8" data-speaker="angg">
+      <div class="scene-header">
+        <h2 class="scene-title">Scene 8 — Demo Live: Role User &amp; Uji Proteksi 403 Forbidden</h2>
+        <div class="badges">
+          <span class="badge badge-angg">Angga</span>
+          <span class="badge badge-time">~1 menit</span>
+        </div>
+      </div>
+
+      <div class="screen-box">
+        <strong>🖥️ TAMPILKAN DI LAYAR:</strong>
+        Login sebagai User (<code>user</code> / <code>user123</code>) &rarr; Sidebar &rarr; Halaman Barang &rarr; Transaksi &rarr; Address Bar Browser.
+      </div>
+
+      <div class="demo-box">
+        <strong>🎯 AKSI DEMO (MOMEN KEREN!):</strong>
+        <ol>
+          <li>Login dengan <code>user</code> / <code>user123</code> &rarr; tunjuk sidebar kiri: menu <b>Kelola Akun hilang</b>.</li>
+          <li>Buka menu <b>Barang</b> &rarr; tunjukkan hanya read-only (tidak ada tombol Tambah/Edit/Hapus).</li>
+          <li>Catat 1 transaksi <b>Stok Keluar</b> (misal jumlah <code>3</code>) &rarr; tunjukkan di riwayat transaksi, User <b>hanya melihat transaksinya sendiri</b>.</li>
+          <li>Ketik langsung di address bar browser: <code>.../users/index.php</code> (atau <code>.../products/create.php</code>) lalu tekan Enter &rarr; muncul halaman <b>403 - Akses Ditolak!</b></li>
+        </ol>
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-angg">Angga</span>
+        <p class="speech">"Sekarang kita login sebagai <span class="highlight">User biasa</span>. Begitu masuk dashboard, perhatikan di sidebar kiri menu Kelola Akun tidak muncul, dan di halaman Barang tidak ada tombol tambah, edit, maupun hapus."</p>
+        <p class="speech">"User tetap bisa mencatat transaksi keluar atau masuk, dan riwayat transaksi yang tampil hanya milik akun user itu sendiri."</p>
+        <p class="speech">"Nah, bagaimana jika user mencoba memaksa masuk ke halaman khusus admin lewat URL secara langsung? Kita ketik <code>/users/index.php</code> di address bar... dan server langsung memblokir dengan status <span class="highlight">403 Akses Ditolak</span>! Ini membuktikan hak akses benar-benar diproteksi di sisi server, bukan cuma menyembunyikan tombol."</p>
+      </div>
+    </section>
+
+    <!-- SCENE 9 -->
+    <section class="card" id="s9" data-speaker="both">
+      <div class="scene-header">
+        <h2 class="scene-title">Scene 9 — Penutup</h2>
+        <div class="badges">
+          <span class="badge badge-both">Fathahaz &amp; Angga</span>
+          <span class="badge badge-time">~30 detik</span>
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-fath">Fathahaz</span>
+        <p class="speech">"Demikian presentasi dan demo aplikasi <span class="highlight">Sistem Inventaris &amp; Supplier</span> dari kelompok kami. Seluruh fitur mulai dari CRUD relasional, upload gambar aman, transaksi anti stok minus, hingga proteksi hak akses server-side sudah berjalan dan teruji."</p>
+      </div>
+
+      <div class="speaker-block">
+        <span class="speaker-label badge-angg">Angga</span>
+        <p class="speech">"Terima kasih atas perhatian Bapak/Ibu Dosen dan teman-teman. Jika ada pertanyaan atau masukan, kami persilakan. Wassalamu'alaikum warahmatullahi wabarakatuh."</p>
+      </div>
+    </section>
+
+    <!-- Q&A DOSEN -->
+    <section class="card" id="qa" data-speaker="both">
+      <div class="scene-header">
+        <h2 class="scene-title">🛡️ Antisipasi Pertanyaan Dosen (Q&amp;A Cheat Sheet)</h2>
+        <div class="badges">
+          <span class="badge badge-both">Tap untuk Lihat Jawaban</span>
+        </div>
+      </div>
+
+      <details>
+        <summary>1. Kenapa pakai PHP Native, tidak pakai framework seperti Laravel/CodeIgniter?</summary>
+        <p>Sesuai kebutuhan tugas Pemrograman Web 2, dengan PHP 8 Native kami bisa memahami langsung mekanisme dasar web secara transparan—mulai dari routing, pengelolaan session, prepared statement PDO, token CSRF, sampai validasi upload file—tanpa bergantung pada fitur otomatis framework.</p>
+      </details>
+
+      <details>
+        <summary>2. Bagaimana cara aplikasi mencegah SQL Injection?</summary>
+        <p>Seluruh query yang menerima input pengguna menggunakan <b>PDO Prepared Statement</b> dengan parameter terikat (<code>:id</code>, <code>:sku</code>, dll.) dan <code>PDO::ATTR_EMULATE_PREPARES =&gt; false</code>, sehingga input pengguna tidak pernah digabung langsung ke string SQL.</p>
+      </details>
+
+      <details>
+        <summary>3. Apa fungsi <code>SELECT ... FOR UPDATE</code> di transaksi stok?</summary>
+        <p>Di dalam <code>beginTransaction()</code>, query <code>SELECT ... FOR UPDATE</code> mengunci baris produk terkait di InnoDB sampai transaksi selesai (<code>commit</code>/<code>rollBack</code>). Ini mencegah <i>race condition</i> saat dua user melakukan stok keluar di waktu yang bersamaan sehingga stok tidak mungkin menjadi minus.</p>
+      </details>
+
+      <details>
+        <summary>4. Kenapa stok barang tidak bisa diedit langsung di form Edit Barang?</summary>
+        <p>Demi integritas audit gudang. Setiap perubahan jumlah stok harus punya jejak catatan (siapa yang mengubah, kapan, masuk/keluar berapa, dan alasannya). Makanya barang baru selalu mulai dari stok <code>0</code> dan stok hanya berubah melalui tabel <code>stock_transactions</code> yang bersifat permanen.</p>
+      </details>
+
+      <details>
+        <summary>5. Bagaimana keamanan password dan session login di web ini?</summary>
+        <p>Password di-hash menggunakan <code>password_hash()</code> (bcrypt) dan diverifikasi dengan <code>password_verify()</code>. Setelah login berhasil, kami memanggil <code>session_regenerate_id(true)</code> untuk mencegah serangan <i>Session Fixation</i>, serta cookie session diset <code>httponly</code> dan <code>samesite=Lax</code>.</p>
+      </details>
+
+      <details>
+        <summary>6. Apa itu Token CSRF dan di mana dipakainya?</summary>
+        <p>CSRF (<i>Cross-Site Request Forgery</i>) adalah serangan yang memaksa browser user mengirim request tanpa izin. Kami membuat token acak 32-byte (<code>bin2hex(random_bytes(32))</code>) di session dan menyisipkannya ke setiap form POST (termasuk hapus dan logout), lalu diverifikasi di server dengan <code>hash_equals()</code>.</p>
+      </details>
+
+      <details>
+        <summary>7. Bagaimana cara memastikan file upload gambar aman dan tidak disisipi script PHP?</summary>
+        <p>Ada 4 lapis keamanan: (1) batas ukuran maksimal 2 MB, (2) cek tipe MIME asli isi file memakai <code>finfo</code> (bukan hanya ekstensi nama file), (3) nama file diacak otomatis dan file lama dihapus saat diganti/dihapus, serta (4) folder <code>uploads/</code> dilindungi <code>.htaccess</code> agar script PHP tidak bisa dieksekusi.</p>
+      </details>
+
+      <details>
+        <summary>8. Apa yang terjadi jika Admin menghapus Kategori atau Supplier yang masih dipakai Barang?</summary>
+        <p>Karena Foreign Key memakai <code>ON DELETE RESTRICT</code>, database menolak penghapusan tersebut. Aplikasi menangkap kondisi itu dan menampilkan pesan error bahasa Indonesia yang ramah kepada pengguna, bukan error mentah SQL.</p>
+      </details>
+
+      <details>
+        <summary>9. Bagaimana cara mencegah serangan XSS (Cross-Site Scripting)?</summary>
+        <p>Semua data dinamis yang ditampilkan ke halaman HTML di-escape melalui fungsi helper <code>e()</code> yang membungkus <code>htmlspecialchars($value, ENT_QUOTES, 'UTF-8')</code>, sehingga tag HTML/JavaScript berbahaya hanya tampil sebagai teks biasa.</p>
+      </details>
+
+      <details>
+        <summary>10. Bagaimana pembagian kerja antara Fathahaz dan Angga?</summary>
+        <p>Kami mengerjakan secara kolaboratif dan saling menguji: <b>Fathahaz</b> fokus pada arsitektur backend PHP, keamanan autentikasi/CSRF/role, dan transaksi stok <code>FOR UPDATE</code>; <b>Angga</b> fokus pada rancangan database MySQL/relasi, tampilan UI Bootstrap 5 responsif, modul CRUD master data, dan pengujian skenario pengguna.</p>
+      </details>
+    </section>
+
+  </div>
+
+  <script>
+    let currentFont = 17;
+    function changeFont(delta) {
+      currentFont = Math.min(26, Math.max(13, currentFont + delta));
+      document.documentElement.style.setProperty('--font-size', currentFont + 'px');
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️ Terang' : '🌙 Gelap';
+    }
+
+    function filterSpeaker(who) {
+      document.querySelectorAll('.filter-bar .btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('f-' + who).classList.add('active');
+      document.querySelectorAll('section.card').forEach(card => {
+        const spk = card.getAttribute('data-speaker');
+        if (who === 'all' || spk === 'both' || spk === who) {
+          card.classList.remove('dimmed');
+        } else {
+          card.classList.add('dimmed');
+        }
+      });
+    }
+
+    // Stopwatch timer for live campus presentation pacing
+    let timerRunning = false;
+    let seconds = 0;
+    let intervalId = null;
+    function toggleTimer() {
+      const btn = document.getElementById('timerBtn');
+      if (!timerRunning) {
+        timerRunning = true;
+        btn.classList.add('active');
+        intervalId = setInterval(() => {
+          seconds++;
+          const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+          const s = String(seconds % 60).padStart(2, '0');
+          btn.textContent = '⏱️ ' + m + ':' + s;
+        }, 1000);
+      } else {
+        timerRunning = false;
+        btn.classList.remove('active');
+        clearInterval(intervalId);
+      }
+    }
+  </script>
+</body>
+</html>
